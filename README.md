@@ -46,7 +46,7 @@ ServiceNow Formatter wraps formatted HTML in `[code]...[/code]` tags so it rende
 ### Option 2: Manual Installation (Developer Mode)
 1. Clone or download this repository:
    ```bash
-   git clone [https://github.com/Kyro25/servicenow-formatter.git](https://github.com/Kyro25/servicenow-formatter.git)
+   git clone https://github.com/Kyro25/ServiceNow-Formatter.git
 
 2. Open chrome://extensions (or edge://extensions) in your browser.
 
