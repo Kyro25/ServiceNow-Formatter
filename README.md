@@ -4,6 +4,9 @@ A modern, customizable, **WCAG 2.1 Level AA/AAA compliant** rich-text formatting
 
 Built with Manifest V3, ServiceNow Formatter enhances standard ServiceNow journal fields with accessible formatting controls, smart paste sanitization, Markdown-style auto-lists, and a sleek settings popup for managing custom ServiceNow vanity domains.
 
+<img width="1280" height="466" alt="ServiceNow Formatter Text Editor" src="https://github.com/user-attachments/assets/df62cb62-cc0b-4579-a2c4-8a1796310117" />
+
+
 ---
 
 ## Features
