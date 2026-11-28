@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServiceNow Formatter</title>
+  <style>
+    :root {
+      --bg: #111215;
+      --surface: #191b20;
+      --surface-hover: #22252c;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --text: #eceef2;
+      --text-muted: #9ca3af;
+      --accent: #f3f4f6;
+      --accent-ink: #111215;
+      --accent-hover: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.08);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --success: #4ade80;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      width: 410px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #15171b;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #272a33;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: #9ca3af;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .slider::before {
+      background: var(--accent-ink);
+      transform: translateX(16px);
+    }
+    .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .tabs {
+      display: flex;
+      padding: 6px 12px 0;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      background: #141519;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+    .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+
+    .panel {
+      display: none;
+      padding: 14px 16px;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+    .panel.active { display: block; }
+
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 14px 0 7px 0;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .btn-ghost:hover { background: var(--accent-soft); }
+
+    .domain-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .domain-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .domain-pattern {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .domain-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .icon-btn {
+      padding: 4px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--surface-hover); border-color: var(--border-strong); }
+    .icon-btn.danger:hover {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.4);
+      background: var(--danger-soft);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+
+    .setting-info strong { display: block; font-size: 12px; font-weight: 600; }
+    .setting-info span { display: block; font-size: 11px; color: var(--text-muted); }
+
+    .setting-control { width: 132px; flex-shrink: 0; }
+    .slider-control { width: 120px; flex-shrink: 0; text-align: right; }
+    .slider-val { font-size: 11px; font-weight: 700; color: var(--text); display: block; margin-bottom: 2px; }
+
+    .color-pair { display: flex; align-items: center; gap: 6px; }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip-label:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .chip-label input { accent-color: var(--accent); margin: 0; }
+
+    .action-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      padding: 8px 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      background: #15171b;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .toast.success { color: var(--success); }
+    .toast.error { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>
+        </svg>
+      </div>
+      <div>
+        <h1>ServiceNow Formatter</h1>
+        <p>WCAG 2.1 AA/AAA Journal Editor</p>
+      </div>
+    </div>
+    <label class="switch" title="Enable or disable toolbar">
+      <input type="checkbox" id="masterEnabled" aria-label="Enable ServiceNow Formatter" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Extension configuration tabs">
+    <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-domains" id="tab-domains">Instances</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-ada" id="tab-ada">ADA &amp; A11y</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-style" id="tab-style">Appearance</button>
+    <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-tools" id="tab-tools">Tools &amp; Behavior</button>
+  </nav>
+
+  <!-- TAB 1: INSTANCES / URLS -->
+  <section class="panel active" id="panel-domains" role="tabpanel" aria-labelledby="tab-domains">
+    <p class="section-title">ServiceNow Instance URLs</p>
+    <div class="input-row">
+      <input type="text" id="domainInput" placeholder="e.g., dev12345.service-now.com" aria-label="ServiceNow instance domain or URL" />
+      <button type="button" class="btn-primary" id="addDomainBtn">Add</button>
+    </div>
+    <button type="button" class="btn-ghost" id="addCurrentSiteBtn">+ Add Current Tab's Domain</button>
+    <ul class="domain-list" id="domainList" aria-label="Configured ServiceNow domains"></ul>
+  </section>
+
+  <!-- TAB 2: ADA & ACCESSIBILITY -->
+  <section class="panel" id="panel-ada" role="tabpanel" aria-labelledby="tab-ada">
+    <p class="section-title">WCAG 2.1 Compliance &amp; Assistive Tech</p>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Contrast Profile</strong>
+        <span>AA (7:1+ standard) or AAA (10:1+ max)</span>
+      </div>
+      <div class="setting-control">
+        <select id="contrastMode" aria-label="Contrast Profile">
+          <option value="aa">WCAG AA (7:1+)</option>
+          <option value="aaa">WCAG AAA (10:1+)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Require Image Alt Text</strong>
+        <span>Enforce WCAG 1.1.1 descriptions on images</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="enforceImageAlt" aria-label="Require Image Alt Text" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Screen Reader Announcements</strong>
+        <span>Live ARIA updates when formatting changes</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="announceStatus" aria-label="Screen Reader Announcements" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Keyboard Shortcut Tooltips</strong>
+        <span>WCAG 1.4.13 hover/focus shortcut hints</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="keyboardTooltips" aria-label="Keyboard Shortcut Tooltips" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Enhanced Focus Outlines</strong>
+        <span>High-contrast 3px keyboard focus rings</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="enhancedFocusRing" aria-label="Enhanced Focus Outlines" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </section>
+
+  <!-- TAB 3: APPEARANCE & TYPOGRAPHY -->
+  <section class="panel" id="panel-style" role="tabpanel" aria-labelledby="tab-style">
+    <p class="section-title">Toolbar &amp; Layout</p>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Button Display Style</strong>
+        <span>Show icons, text labels, or both</span>
+      </div>
+      <div class="setting-control">
+        <select id="iconStyle" aria-label="Button Display Style">
+          <option value="both">Icons + Text</option>
+          <option value="icons">Icons Only</option>
+          <option value="text">Text Only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Toolbar Density</strong>
+        <span>Button padding &amp; height</span>
+      </div>
+      <div class="setting-control">
+        <select id="toolbarDensity" aria-label="Toolbar Density">
+          <option value="comfortable">Comfortable</option>
+          <option value="compact">Compact</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Corner Roundness</strong>
+        <span>Sharp, subtle, or rounded corners</span>
+      </div>
+      <div class="setting-control">
+        <select id="borderRadius" aria-label="Corner Roundness">
+          <option value="0">Sharp (0px)</option>
+          <option value="6">Subtle (6px)</option>
+          <option value="8">Modern (8px)</option>
+          <option value="12">Rounded (12px)</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="section-title">Typography &amp; Box Sizing</p>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Base Font Size</strong>
+        <span>Editor preview text size</span>
+      </div>
+      <div class="slider-control">
+        <span class="slider-val" id="fontSizeVal">13px</span>
+        <input type="range" id="fontSize" min="12" max="16" step="1" aria-label="Base Font Size" />
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Line Spacing</strong>
+        <span>Vertical breathing room between lines</span>
+      </div>
+      <div class="slider-control">
+        <span class="slider-val" id="lineHeightVal">1.5</span>
+        <input type="range" id="lineHeight" min="1.3" max="1.8" step="0.1" aria-label="Line Spacing" />
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Minimum Box Height</strong>
+        <span>Default vertical height of note field</span>
+      </div>
+      <div class="slider-control">
+        <span class="slider-val" id="minHeightVal">120px</span>
+        <input type="range" id="minHeight" min="90" max="280" step="10" aria-label="Minimum Box Height" />
+      </div>
+    </div>
+
+    <p class="section-title">Field Accent Colors</p>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Work Notes Left Border</strong>
+        <span>Internal technician notes indicator</span>
+      </div>
+      <div class="color-pair">
+        <input type="color" id="workNotesAccent" aria-label="Work Notes Accent Color" />
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Additional Comments Border</strong>
+        <span>Customer-visible notes indicator</span>
+      </div>
+      <div class="color-pair">
+        <input type="color" id="commentsAccent" aria-label="Additional Comments Accent Color" />
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TOOLS & BEHAVIOR -->
+  <section class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools">
+    <p class="section-title">Field Targeting &amp; Automation</p>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Active Journal Fields</strong>
+        <span>Choose which ServiceNow fields get enhanced</span>
+      </div>
+      <div class="setting-control">
+        <select id="targetFields" aria-label="Active Journal Fields">
+          <option value="both">Work Notes &amp; Comments</option>
+          <option value="work_notes">Work Notes Only</option>
+          <option value="comments">Comments Only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Paste Sanitization</strong>
+        <span>Smart formatting vs. plain text only</span>
+      </div>
+      <div class="setting-control">
+        <select id="cleanPasteMode" aria-label="Paste Sanitization Mode">
+          <option value="smart">Smart Clean</option>
+          <option value="plain">Plain Text Only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Strip Links on Paste</strong>
+        <span>Convert pasted hyperlinks into plain text</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="stripLinksOnPaste" aria-label="Strip Links on Paste" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Markdown Auto-Lists</strong>
+        <span>Convert "- " and "1. " into lists</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoListShortcuts" aria-label="Markdown Auto-Lists" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Auto-Link Typed URLs</strong>
+        <span>Turn typed https:// links clickable on Space</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoLinkUrls" aria-label="Auto-Link Typed URLs" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <p class="section-title">Visible Toolbar Buttons</p>
+    <div class="chip-grid" id="toolChips"></div>
+
+    <div class="action-bar">
+      <button type="button" class="btn-secondary" id="exportBtn">Export Config</button>
+      <button type="button" class="btn-secondary" id="importBtn">Import Config</button>
+      <button type="button" class="btn-secondary" id="resetBtn" style="color: var(--danger);">Reset</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none;" />
+  </section>
+
+  <div class="toast" id="statusToast" role="status" aria-live="polite">All changes saved automatically</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
